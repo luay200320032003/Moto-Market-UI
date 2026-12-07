@@ -195,6 +195,12 @@ export default function Browse() {
         </div>
       </div>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <Link to="/blog" className="text-sm font-medium text-red-600 hover:text-red-700 hover:underline">
+          📚 New to motorcycles? Check out our Guides →
+        </Link>
+      </div>
+
       {isLoggedIn && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <div className="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-700 px-4 py-2.5 shadow-md">

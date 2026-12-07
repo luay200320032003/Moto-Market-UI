@@ -58,6 +58,24 @@ export const SELLING_TIPS_SEO: PageSeo = {
   canonicalPath: "/selling-tips",
 };
 
+export const BLOG_INDEX_SEO: PageSeo = {
+  title: `Motorcycle Buying & Selling Guides | ${SITE_NAME}`,
+  description: `Practical guides on buying, selling, verifying, and financing a motorcycle from the ${SITE_NAME} team.`,
+  canonicalPath: "/blog",
+};
+
+export function blogPath(slug: string): string {
+  return `/blog/${slug}`;
+}
+
+export function blogPostSeo(post: { slug: string; title: string; description: string }): PageSeo {
+  return {
+    title: `${post.title} | ${SITE_NAME}`,
+    description: post.description,
+    canonicalPath: blogPath(post.slug),
+  };
+}
+
 export const LISTING_FALLBACK_SEO: PageSeo = {
   title: `Motorcycle for Sale | ${SITE_NAME}`,
   description: `View this motorcycle listing on ${SITE_NAME}.`,

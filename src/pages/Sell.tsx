@@ -452,6 +452,11 @@ export default function Sell() {
               Browse motorcycles instead
             </Button>
           </Link>
+          <Link to="/blog" className="block">
+            <Button variant="ghost" className="w-full rounded-xl text-gray-500 hover:text-gray-700 h-10 text-sm">
+              Read our Guides
+            </Button>
+          </Link>
           <p className="mt-4 text-xs text-gray-400">
             Need help?{" "}
             <a href="mailto:support@mototrade.com" className="text-red-600 hover:underline">

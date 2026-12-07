@@ -257,6 +257,13 @@ const isActive = (pageName: string): boolean => {
                 About Us
               </Link>
 
+              <Link
+                to="/blog"
+                className="text-gray-700 hover:text-red-600 hover:bg-gray-50 px-3 py-2 rounded-lg transition-colors font-medium"
+              >
+                Guides
+              </Link>
+
               {SHOW_SERVICES_MENU && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -415,6 +422,14 @@ const isActive = (pageName: string): boolean => {
               </Link>
 
               <Link
+                to="/blog"
+                className="flex items-center px-3 py-2 rounded-lg text-gray-700"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                📚 Guides
+              </Link>
+
+              <Link
                 to="/contact-us"
                 className="flex items-center px-3 py-2 rounded-lg text-gray-700"
                 onClick={() => setMobileMenuOpen(false)}
@@ -437,6 +452,7 @@ const isActive = (pageName: string): boolean => {
           <span>&copy; {new Date().getFullYear()} Motos Marketplace. All rights reserved.</span>
           <div className="flex items-center gap-5">
             <Link to="/about-us" className="hover:text-gray-700 transition-colors">About Us</Link>
+            <Link to="/blog" className="hover:text-gray-700 transition-colors">Guides</Link>
             <Link to="/privacy-policy" className="hover:text-gray-700 transition-colors">Privacy Policy</Link>
             <Link to="/terms-of-service" className="hover:text-gray-700 transition-colors">Terms of Service</Link>
             <Link to="/contact-us" className="hover:text-gray-700 transition-colors">Contact Us</Link>

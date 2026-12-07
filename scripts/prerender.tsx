@@ -31,12 +31,17 @@ import PrivacyPolicy from "../src/pages/PrivacyPolicy";
 import TermsOfService from "../src/pages/TermsOfService";
 import ContactUs from "../src/pages/ContactUs";
 import SellingTips from "../src/pages/SellingTips";
+import BlogIndex from "../src/pages/BlogIndex";
+import BlogArticle from "../src/pages/BlogArticle";
 import { mapToMotorcycle } from "../src/services/MotorcycleService";
 import type { Motorcycle } from "../src/Entities/Motorcycle";
+import { BLOG_POSTS } from "../src/lib/blog";
 import {
   injectSeo,
   listingSeo,
   motorcyclePath,
+  blogPath,
+  blogPostSeo,
   HOME_SEO,
   BROWSE_SEO,
   ABOUT_US_SEO,
@@ -44,6 +49,7 @@ import {
   TERMS_OF_SERVICE_SEO,
   CONTACT_US_SEO,
   SELLING_TIPS_SEO,
+  BLOG_INDEX_SEO,
   type PageSeo,
 } from "../src/seo";
 
@@ -59,6 +65,7 @@ const ROUTE_SEO: Record<string, PageSeo> = {
   "/terms-of-service": TERMS_OF_SERVICE_SEO,
   "/contact-us": CONTACT_US_SEO,
   "/selling-tips": SELLING_TIPS_SEO,
+  "/blog": BLOG_INDEX_SEO,
 };
 
 const ROUTES = Object.keys(ROUTE_SEO);
@@ -121,8 +128,21 @@ function PrerenderRoutes({ homeMotorcycles }: { homeMotorcycles: Motorcycle[] })
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="/contact-us" element={<ContactUs />} />
         <Route path="/selling-tips" element={<SellingTips />} />
+        <Route path="/blog" element={<BlogIndex />} />
       </Route>
     </Routes>
+  );
+}
+
+function renderBlogArticlePage(routePath: string) {
+  return renderToStaticMarkup(
+    <StaticRouter location={routePath}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/blog/:slug" element={<BlogArticle />} />
+        </Route>
+      </Routes>
+    </StaticRouter>
   );
 }
 
@@ -224,7 +244,29 @@ async function main() {
       `(of ${allListings.length} total listings — capped at ${MAX_PRERENDERED_LISTINGS})`
   );
 
-  if (failures > 0 || listingFailures > 0) {
+  // Only a handful of guides exist, so every one is prerendered in full —
+  // no cap needed, unlike the listing pages above.
+  let blogFailures = 0;
+  for (const post of BLOG_POSTS) {
+    try {
+      const routePath = blogPath(post.slug);
+      const appHtml = renderBlogArticlePage(routePath);
+      const templateWithSeo = injectSeo(template, blogPostSeo(post));
+      const html = pretty(templateWithSeo.replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`), {
+        ocd: false,
+      });
+
+      const outDir = path.join(distDir, routePath);
+      fs.mkdirSync(outDir, { recursive: true });
+      fs.writeFileSync(path.join(outDir, "index.html"), html, "utf-8");
+      console.log(`✓ Prerendered ${routePath}`);
+    } catch (err) {
+      blogFailures++;
+      console.error(`✗ Failed to prerender blog post ${post.slug}:`, err);
+    }
+  }
+
+  if (failures > 0 || listingFailures > 0 || blogFailures > 0) {
     process.exit(1);
   }
 }
