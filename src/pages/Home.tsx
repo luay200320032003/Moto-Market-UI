@@ -118,6 +118,12 @@ export default function Home({ initialMotorcycles }: HomeProps = {}) {
               <ChevronRight className="w-5 h-5 ml-2" />
             </Button>
           </Link>
+          <p className="mt-4 text-sm text-gray-400">
+            New to motorcycles?{" "}
+            <Link to="/blog" className="text-white underline hover:text-gray-200">
+              Read our Guides
+            </Link>
+          </p>
         </motion.div>
       </section>
     </div>

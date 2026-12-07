@@ -33,7 +33,26 @@ const STATIC_PAGES = [
   "/contact-us",
   "/privacy-policy",
   "/terms-of-service",
+  "/blog",
 ];
+
+const blogDir = path.join(rootDir, "src/content/blog");
+
+// Plain Node (not vite-node), so this can't import the TS blog module (it
+// uses a `?raw` Vite loader) — instead it reads each markdown file's front
+// matter directly, just enough to pull out the slug.
+function loadBlogUrls() {
+  if (!fs.existsSync(blogDir)) return [];
+  return fs
+    .readdirSync(blogDir)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const raw = fs.readFileSync(path.join(blogDir, file), "utf-8");
+      const match = raw.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m);
+      return match ? { loc: `/blog/${match[1].trim()}` } : null;
+    })
+    .filter((entry) => entry !== null);
+}
 
 function loadApiBase() {
   const envPath = path.join(rootDir, ".env.production");
@@ -121,8 +140,9 @@ async function main() {
   }
 
   const staticEntries = STATIC_PAGES.map((loc) => ({ loc }));
+  const blogEntries = loadBlogUrls();
   const listingEntries = listings.map(listingToUrlEntry);
-  const allEntries = [...staticEntries, ...listingEntries];
+  const allEntries = [...staticEntries, ...blogEntries, ...listingEntries];
 
   const chunks = chunk(allEntries, MAX_URLS_PER_FILE);
 
